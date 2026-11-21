@@ -16,5 +16,13 @@ else
 fi
 echo "now on: $(git log --oneline -1)"
 cd chatbot
-/workspace/venv-chatbot/bin/python main.py index-knowledge 2>&1 | grep -i indexed
+# The running chatbot holds the embedded Qdrant lock, so indexing fails while it runs. Stop it first.
+echo "== stopping the chatbot so the knowledge base can be re-indexed (calls in progress end now)"
+pkill -f "main.py web" 2>/dev/null || true
+for _ in $(seq 1 20); do pgrep -f "main.py web" > /dev/null || break; sleep 1; done
+pkill -9 -f "main.py web" 2>/dev/null || true
+if ! INDEX_OUT=$(/workspace/venv-chatbot/bin/python main.py index-knowledge 2>&1); then
+  echo "re-indexing FAILED, nothing was restarted:"; echo "$INDEX_OUT" | tail -20; exit 1
+fi
+echo "$INDEX_OUT" | grep -i indexed || true
 bash "$REPO/deploy/runpod/start.sh"
