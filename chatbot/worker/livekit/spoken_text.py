@@ -7,6 +7,7 @@ so ElevenLabs speaks it the way a Polish speaker would:
 - website and e-mail addresses phonetically ("polster kropka pe el", "es cztery u kropka a gie");
 - the brand SCARD as "Eskard".
 Only Polish is rewritten; other languages pass through unchanged."""
+import os
 import re
 
 UNITS = ["zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć"]
@@ -35,7 +36,11 @@ LETTER_NAMES = {"a": "a", "b": "be", "c": "ce", "d": "de", "e": "e", "f": "ef", 
 # Domain endings read as a word rather than letter by letter.
 SPOKEN_TOP_LEVEL_DOMAINS = {"ag": "agie", "ai": "a, i", "com": "kom", "net": "net", "org": "org", "info": "info", "online": "onlajn"}
 # Address parts with a fixed Polish reading (the client asked for "wideo kropka es cztery u kropka agie").
-SPOKEN_LABELS = {"www": "wu wu wu", "scard": "eskard", "video": "wideo"}
+# How the bare brand SCARD is written for the voice. The v3 voice read "Eskard" as "Eskar"/"Eszkar" about 2 times
+# in 3 (client feedback 2026-11-28), so the spelling can be changed on the pod (e.g. SCARD_SPOKEN_AS=Eskart) without a
+# code change. With a Polish ending ("SCARD-u") the stem stays "Eskard" ("Eskardu"), where the d is pronounced.
+SCARD_SPOKEN_AS = (os.getenv("SCARD_SPOKEN_AS") or "Eskard").strip() or "Eskard"
+SPOKEN_LABELS = {"www": "wu wu wu", "scard": SCARD_SPOKEN_AS.lower(), "video": "wideo"}
 TOP_LEVEL_DOMAINS = r"(?:pl|com|ag|ai|io|eu|net|org|de|uk|app|dev|info|biz|co|me|online|store|shop|tv)"
 
 # Words after which Polish puts a number (and the noun after it) in the genitive.
@@ -295,7 +300,8 @@ def speak_polish(text, said=None):
     # Any 9 digits grouped by spaces or dashes ("737 995 688", "737 99 56 88", "737-99-56-88") is a phone number.
     text = re.sub(r"(?<![\w])(\+\d{2}[  -]?)?((?:\d[  -]?){8}\d)(?![\w]|[  -]?\d)", phone, text)
     text = re.sub(r"(?<![\w])(\+\d{2})?(\d{9,11})(?![\w])", phone, text)
-    text = re.sub(r"\bS-?CARD(?=\b|[a-ząęółśżźćń-])-?", "Eskard", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bS-?CARD-?(?=[a-ząęółśżźćń])", "Eskard", text, flags=re.IGNORECASE)
+    text = re.sub(r"\b(?:(?i:S-?CARD)|Eskard)\b(?!-?[a-ząęółśżźćń])", SCARD_SPOKEN_AS, text)
     text = write_out_abbreviations(text)
     text = re.sub(r"(?<![\w/])24\s*/\s*7(?![\w/])", "dwadzieścia cztery na siedem", text)
     text = re.sub(r"(?<![\w.,:/])(\d{1,3})-(?=[a-ząęółśżźćń]{3,})",
