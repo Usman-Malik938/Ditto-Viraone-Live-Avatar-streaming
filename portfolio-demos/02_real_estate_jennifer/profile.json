@@ -1,0 +1,28 @@
+{
+  "contact_buttons": [
+    {
+      "kind": "phone",
+      "label": {
+        "en": "Call Oak & Stone",
+        "pl": "Zadzwoń"
+      },
+      "target": "tel:+15550199"
+    }
+  ],
+  "fixed_messages": {
+    "decline": {
+      "en": "Sorry, I can only help with finding and viewing a home with Oak & Stone Realty.",
+      "pl": "Mogę pomóc tylko w sprawach nieruchomości Oak & Stone Realty."
+    }
+  },
+  "session_messages": {
+    "time_limit": {
+      "en": "We're out of time for this call. Thank you for calling Oak & Stone Realty!",
+      "pl": "Nasz czas na rozmowę minął. Dziękujemy!"
+    },
+    "inactivity": {
+      "en": "I haven't heard anything for a while, so I'll end the call here. Call us back anytime!",
+      "pl": "Od dłuższej chwili nic nie słyszę, więc kończę rozmowę."
+    }
+  }
+}
