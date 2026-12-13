@@ -330,6 +330,9 @@ if DEMO_DIR is not None:
 # to the demo page on this text-stream topic. Off the speech path, so it never slows a reply.
 DEMO_STATE_PROMPT_PATH = DEMO_DIR / "state_prompt.txt" if DEMO_DIR and (DEMO_DIR / "state_prompt.txt").exists() else None
 DEMO_STATE_TOPIC = "demo.state"
+# The model for that background call. Set it to a different model from the one answering (e.g. openai/gpt-oss-20b
+# on Groq while gpt-oss-120b answers), so the two calls don't share one rate limit; empty = the answering model.
+DEMO_STATE_MODEL = (os.getenv("DEMO_STATE_MODEL") or "").strip()
 DEMO_PAGE_PATH = DEMO_DIR / "ui" / "index.html" if DEMO_DIR else None
 
 LANGUAGES = {ENGLISH.code: ENGLISH, POLISH.code: POLISH}

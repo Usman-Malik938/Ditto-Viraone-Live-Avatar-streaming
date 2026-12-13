@@ -51,8 +51,14 @@ class DemoStatePublisher:
     def extract(self, history):
         transcript = "\n".join(
             ("Customer" if message["role"] == "user" else "Assistant") + ": " + message["content"] for message in history)
-        options = dict(self.conversation_session.completion_options)
-        options["max_completion_tokens"] = 2048  # reasoning models (gpt-oss) think before the JSON
+        if config.DEMO_STATE_MODEL:
+            # Its own model, so it doesn't use up the answering model's rate limit (Groq's free tier is per model).
+            options = {"model": config.DEMO_STATE_MODEL, "max_completion_tokens": 2048, "temperature": 0}
+            if "gpt-oss" in config.DEMO_STATE_MODEL:
+                options["reasoning_effort"] = "low"
+        else:
+            options = dict(self.conversation_session.completion_options)
+            options["max_completion_tokens"] = 2048  # reasoning models (gpt-oss) think before the JSON
         response = self.conversation_session.language_model_client.chat.completions.create(
             messages=[{"role": "system", "content": self.state_prompt},
                       {"role": "user", "content": "Conversation so far:\n" + transcript}],
