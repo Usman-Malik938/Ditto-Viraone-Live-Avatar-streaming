@@ -43,7 +43,7 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0
 .agent-head { display: flex; justify-content: space-between; align-items: baseline; }
 .agent-head h2 { margin: 0; font: 600 20px Fraunces, serif; }
 .agent-head span { color: var(--muted); font-size: 13px; }
-.avatar-wrap { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; }
+.avatar-wrap { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 380px; }
 /* The avatar as a medium circle, captions large underneath */
 .avatar-wrap .viraone-widget { width: 340px !important; max-width: 100% !important; --viraone-ring-idle: #4a3a2e; --viraone-voice: var(--copper); --viraone-listen: #8a9b7c; --viraone-signal: var(--copper-2); color: var(--ink); }
 .avatar-wrap .viraone-frame { width: 340px !important; max-width: 100% !important; padding: 6px !important; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
@@ -51,7 +51,7 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0
 .preview-portrait { width: 340px; max-width: 100%; aspect-ratio: 1/1; border-radius: 50%; padding: 6px; background: var(--copper); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
 .preview-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: 50%; display: block; }
 .hint { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
-.captions { min-height: 96px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; font-size: 19px; line-height: 1.5; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.captions { height: 112px; overflow: hidden; flex: 0 0 auto; background: var(--bg-2); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; font-size: 19px; line-height: 1.5; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .captions .who { display: block; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; }
 .captions .who { color: var(--copper-2); font-weight: 600; margin-right: 6px; }
 .captions .you { color: var(--muted); }
@@ -184,7 +184,7 @@ footer { color: #7d6d5f; font-size: 12px; text-align: center; }
     $("when").textContent = (state.fulfilment === "delivery" ? state.delivery_address : state.pickup_time) || "—";
     var status = $("status"); status.className = "status " + (state.status || "");
     status.textContent = STATUS[state.status] || "Waiting";
-    var highlighted = (state.highlights || []).concat(items.map(function (item) { return item.name || ""; }))
+    var highlighted = items.map(function (item) { return item.name || ""; })
       .map(function (name) { return name.toLowerCase(); });
     Array.prototype.forEach.call(chips.children, function (chip) {
       chip.classList.toggle("on", highlighted.some(function (name) { return name.indexOf(chip.dataset.name) !== -1 || chip.dataset.name.indexOf(name) !== -1 && name.length > 4; }));
@@ -203,7 +203,7 @@ footer { color: #7d6d5f; font-size: 12px; text-align: center; }
     box.innerHTML = '<span class="who"></span><span class="said"></span>';
     box.querySelector(".who").textContent = who + ":";
     box.querySelector(".who").style.color = isAgent ? "" : "var(--muted)";
-    box.querySelector(".said").textContent = text;
+    box.querySelector(".said").textContent = text.length > 150 ? "…" + text.slice(-150).replace(/^\S*\s/, "") : text;
     clearTimeout(captionTimer);
   }
 

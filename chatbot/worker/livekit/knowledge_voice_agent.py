@@ -130,8 +130,13 @@ class KnowledgeVoiceAgent(Agent):
         self.reply_timeline = reply_timeline
         reply_stream = self.reasoning_stage.stream_live_reply(self.conversation_session, history, user_message,
                                                               reply_timeline.note_passages)
+        stop_after_question = config.DEMO_DIR is not None and config.DEMO_SETTINGS.get("stop_after_question", True)
         async for text in reply_stream:
             reply_timeline.note_text()
+            if stop_after_question and "?" in text:
+                # Portfolio demos: a reply ends at its first question, so a small model can't go on to answer it itself.
+                yield text[:text.index("?") + 1]
+                return
             yield text
 
     async def tts_node(self, text, model_settings):
