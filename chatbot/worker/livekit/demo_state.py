@@ -41,6 +41,7 @@ class DemoStatePublisher:
             return
         if request_number != self.latest_request:
             return  # a newer turn has already asked for a fresher state
+        self.conversation_session.extra_context = order_context(state)
         try:
             await self.room.local_participant.send_text(json.dumps(state), topic=config.DEMO_STATE_TOPIC)
             logger.info("demo state sent in %.2f s", time.perf_counter() - started_at)
@@ -51,7 +52,7 @@ class DemoStatePublisher:
         transcript = "\n".join(
             ("Customer" if message["role"] == "user" else "Assistant") + ": " + message["content"] for message in history)
         options = dict(self.conversation_session.completion_options)
-        options["max_completion_tokens"] = 800
+        options["max_completion_tokens"] = 2048  # reasoning models (gpt-oss) think before the JSON
         response = self.conversation_session.language_model_client.chat.completions.create(
             messages=[{"role": "system", "content": self.state_prompt},
                       {"role": "user", "content": "Conversation so far:\n" + transcript}],
@@ -59,3 +60,31 @@ class DemoStatePublisher:
             **options,
         )
         return json.loads(response.choices[0].message.content or "{}")
+
+
+def money(value):
+    return f"${float(value or 0):.2f}"
+
+
+def order_context(state):
+    """The order exactly as the receipt shows it, with totals added up here rather than by the language model, which
+    can't be trusted with spoken arithmetic. Empty for demos whose state has no items."""
+    items = state.get("items") or []
+    if not items:
+        return ""
+    lines = []
+    items_total = 0.0
+    for item in items:
+        quantity = int(item.get("quantity") or 1)
+        line_total = quantity * float(item.get("unit_price") or 0)
+        items_total += line_total
+        changes = ", ".join(item.get("modifications") or [])
+        lines.append(f"{quantity} x {item.get('name', '')} ({money(line_total)}{': ' + changes if changes else ''})")
+    text = "Current order on the receipt, worked out by the till: " + "; ".join(lines) + f". Items total: {money(items_total)}."
+    if state.get("fulfilment") == "delivery":
+        fee = float(state.get("delivery_fee") or 0)
+        text += f" Delivery fee: {money(fee) if fee else 'free'}. Order total: {money(items_total + fee)}."
+    else:
+        text += f" Order total: {money(items_total)}."
+    return (text + " Whenever you state a total, use exactly these figures. If the customer has just added or removed"
+            " something in their latest message, the receipt doesn't include it yet: adjust for that item only.")

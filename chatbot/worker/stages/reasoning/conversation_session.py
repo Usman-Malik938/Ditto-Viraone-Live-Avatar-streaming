@@ -35,6 +35,8 @@ class ConversationSession:
         self.language = language
         self.client_profile = client_profile
         self.history = [{"role": "assistant", "content": language.greeting}]
+        # Portfolio demos: extra facts for the next reply, e.g. the order exactly as the receipt shows it.
+        self.extra_context = ""
 
     def with_history(self, history):
         """A copy that shares the model client and knowledge lookup but has its own history, so two replies can run at
@@ -43,6 +45,7 @@ class ConversationSession:
                                            self.system_prompt_template, self.core_facts, self.language, self.client_profile,
                                            self.model_choice)
         session_copy.history = list(history)
+        session_copy.extra_context = self.extra_context
         return session_copy
 
     def prewarm(self):
@@ -184,6 +187,8 @@ class ConversationSession:
         knowledge_text = "\n\n".join(passage_texts)
         if not knowledge_text:
             knowledge_text = self.language.no_passages_text
+        if self.extra_context:
+            knowledge_text += "\n\n" + self.extra_context
         return self.system_prompt_template.format(
             core_facts=self.core_facts,
             knowledge_passages=knowledge_text,
