@@ -57,15 +57,21 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 
 .pref dt { font-size: 10.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
 .pref dd { margin: 4px 0 0; font-weight: 600; font-size: 13px; line-height: 1.3; }
 .pref.set { border-color: var(--gold); background: #fffaf1; }
-.listings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.listing { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 14px; padding: 9px; opacity: .55; transition: all .35s ease; position: relative; }
-.listing.on { opacity: 1; border-color: var(--gold); background: #fffaf1; box-shadow: 0 8px 24px rgba(184,147,90,.18); }
-.listing.focus { border-color: var(--green); box-shadow: 0 0 0 2px var(--green), 0 10px 26px rgba(31,59,51,.18); }
-.thumb { width: 64px; height: 56px; border-radius: 10px; display: grid; place-items: center; }
-.listing h4 { margin: 0; font-size: 13.5px; }
-.listing .meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-.listing .price { font-weight: 600; font-size: 13px; margin-top: 3px; color: var(--green); }
-.tag { position: absolute; top: -8px; right: 10px; font-size: 10px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; background: var(--gold); color: #fff; padding: 3px 8px; border-radius: 999px; }
+.listings { display: grid; grid-template-columns: 1fr; gap: 12px; min-height: 150px; }
+.waiting { border: 1.5px dashed var(--line); border-radius: 16px; min-height: 150px; display: grid; place-items: center; text-align: center;
+  color: var(--muted); font-size: 14px; padding: 18px; }
+.waiting b { display: block; font: 600 19px "Cormorant Garamond", serif; color: var(--green); margin-bottom: 4px; }
+.listing { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: stretch; border: 1px solid var(--gold); border-radius: 16px; padding: 10px;
+  background: #fffaf1; box-shadow: 0 10px 28px rgba(184,147,90,.18); position: relative; animation: rise .5s ease both; }
+.listing.focus { border-color: var(--green); box-shadow: 0 0 0 2px var(--green), 0 12px 30px rgba(31,59,51,.2); }
+.thumb { border-radius: 12px; display: grid; place-items: center; min-height: 104px; }
+.listing h4 { margin: 2px 0 0; font: 600 21px "Cormorant Garamond", serif; color: var(--green); }
+.listing .meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.listing .feature { font-size: 13px; margin-top: 6px; }
+.listing .price { font-weight: 600; font-size: 16px; margin-top: 6px; color: var(--green); }
+.tag { position: absolute; top: -9px; right: 12px; font-size: 10px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; background: var(--gold); color: #fff; padding: 3px 9px; border-radius: 999px; }
+.listing.focus .tag { background: var(--green); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
 .viewing { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; align-items: center; }
 .viewing dt { font-size: 10.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
 .viewing dd { margin: 4px 0 0; font-weight: 600; font-size: 14px; min-height: 19px; }
@@ -107,7 +113,7 @@ footer { color: #8b8478; font-size: 12px; text-align: center; }
       </div>
 
       <div class="card">
-        <div class="card-head"><h3>Our listings</h3><span class="stage-pill" style="background:none;padding:0;text-transform:none;letter-spacing:0" id="matchCount">8 homes</span></div>
+        <div class="card-head"><h3>Homes for you</h3><span class="stage-pill" style="background:none;padding:0;text-transform:none;letter-spacing:0" id="matchCount"></span></div>
         <div class="listings" id="listings"></div>
       </div>
 
@@ -127,14 +133,14 @@ footer { color: #8b8478; font-size: 12px; text-align: center; }
 <script>
 (function () {
   var LISTINGS = [
-    { code: "OS-101", name: "Riverside Loft", kind: "apartment", area: "Riverside", beds: "2 bed · 2 bath", price: "$485,000" },
-    { code: "OS-102", name: "Maple Court Townhouse", kind: "townhouse", area: "Maple Heights", beds: "3 bed · 2.5 bath", price: "$640,000" },
-    { code: "OS-105", name: "Parkside Family Home", kind: "house", area: "Greenfield", beds: "4 bed · 3 bath", price: "$795,000" },
-    { code: "OS-108", name: "Willow Crescent Villa", kind: "villa", area: "Willow Crescent", beds: "4 bed · 3.5 bath", price: "$1,250,000" },
-    { code: "OS-103", name: "Oakridge Villa", kind: "villa", area: "Oakridge Hills", beds: "5 bed · 4 bath", price: "$1,850,000" },
-    { code: "OS-104", name: "Harbor View Studio", kind: "apartment", area: "Harbor District", beds: "Studio · furnished", price: "$1,650 / month" },
-    { code: "OS-106", name: "City Centre One-Bedroom", kind: "apartment", area: "Downtown", beds: "1 bed · 1 bath", price: "$2,200 / month" },
-    { code: "OS-107", name: "Lakeside Townhouse", kind: "townhouse", area: "Lakeside", beds: "3 bed · 2.5 bath", price: "$3,400 / month" }
+    { code: "OS-101", feature: "River views · gym · parking", name: "Riverside Loft", kind: "apartment", area: "Riverside", beds: "2 bed · 2 bath", price: "$485,000" },
+    { code: "OS-102", feature: "Private garden · garage · walk to two top-rated schools", name: "Maple Court Townhouse", kind: "townhouse", area: "Maple Heights", beds: "3 bed · 2.5 bath", price: "$640,000" },
+    { code: "OS-105", feature: "Large yard · quiet street", name: "Parkside Family Home", kind: "house", area: "Greenfield", beds: "4 bed · 3 bath", price: "$795,000" },
+    { code: "OS-108", feature: "Pool · mountain views", name: "Willow Crescent Villa", kind: "villa", area: "Willow Crescent", beds: "4 bed · 3.5 bath", price: "$1,250,000" },
+    { code: "OS-103", feature: "Pool · home office · smart home", name: "Oakridge Villa", kind: "villa", area: "Oakridge Hills", beds: "5 bed · 4 bath", price: "$1,850,000" },
+    { code: "OS-104", feature: "Furnished · 3 min to the metro", name: "Harbor View Studio", kind: "apartment", area: "Harbor District", beds: "Studio · furnished", price: "$1,650 / month" },
+    { code: "OS-106", feature: "Concierge · rooftop terrace", name: "City Centre One-Bedroom", kind: "apartment", area: "Downtown", beds: "1 bed · 1 bath", price: "$2,200 / month" },
+    { code: "OS-107", feature: "Lake access · pets welcome", name: "Lakeside Townhouse", kind: "townhouse", area: "Lakeside", beds: "3 bed · 2.5 bath", price: "$3,400 / month" }
   ];
   var ICONS = {
     apartment: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3"/></svg>',
@@ -146,16 +152,19 @@ footer { color: #8b8478; font-size: 12px; text-align: center; }
                 house: "linear-gradient(135deg,#3e5a7a,#6d8fb0)", villa: "linear-gradient(135deg,#6b3f3f,#a36b5a)" };
   var $ = function (id) { return document.getElementById(id); };
   var grid = $("listings");
-  LISTINGS.forEach(function (listing) {
+  var WAITING = '<div class="waiting"><div><b>Your matches appear here</b>Tell Jennifer what you\'re looking for, and the homes she recommends will show up as you talk.</div></div>';
+  grid.innerHTML = WAITING;
+  function buildCard(listing) {
     var card = document.createElement("div");
     card.className = "listing"; card.dataset.code = listing.code;
-    card.innerHTML = '<div class="thumb" style="background:' + TINTS[listing.kind] + '">' + ICONS[listing.kind] + '</div>' +
-      '<div><h4></h4><div class="meta"></div><div class="price"></div></div>';
+    card.innerHTML = '<div class="thumb" style="background:' + TINTS[listing.kind] + '">' + ICONS[listing.kind].replace(/width="34" height="34"/, 'width="46" height="46"') + '</div>' +
+      '<div><h4></h4><div class="meta"></div><div class="feature"></div><div class="price"></div></div><span class="tag">Recommended</span>';
     card.querySelector("h4").textContent = listing.name;
     card.querySelector(".meta").textContent = listing.area + " · " + listing.beds;
+    card.querySelector(".feature").textContent = listing.feature;
     card.querySelector(".price").textContent = listing.price;
-    grid.appendChild(card);
-  });
+    return card;
+  }
   var byCode = {}; LISTINGS.forEach(function (l) { byCode[l.code] = l; });
   function listingName(code) { return (byCode[code] && byCode[code].name) || code || "—"; }
 
@@ -170,16 +179,22 @@ footer { color: #8b8478; font-size: 12px; text-align: center; }
     });
     var pill = $("stagePill"); pill.className = "stage-pill " + (state.stage || "");
     pill.textContent = STAGES[state.stage] || "Getting started";
-    var recommended = state.recommended || [];
-    Array.prototype.forEach.call(grid.children, function (card) {
-      var on = recommended.indexOf(card.dataset.code) !== -1;
-      card.classList.toggle("on", on);
-      card.classList.toggle("focus", state.focus === card.dataset.code);
-      var tag = card.querySelector(".tag");
-      if (on && !tag) { tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "Recommended"; card.appendChild(tag); }
-      if (!on && tag) tag.remove();
-    });
-    $("matchCount").textContent = recommended.length ? recommended.length + " recommended for you" : "8 homes";
+    var recommended = (state.recommended || []).filter(function (code) { return byCode[code]; });
+    if (state.focus && byCode[state.focus] && recommended.indexOf(state.focus) === -1) recommended.unshift(state.focus);
+    if (!recommended.length) { if (!grid.querySelector(".waiting")) grid.innerHTML = WAITING; }
+    else {
+      var waiting = grid.querySelector(".waiting"); if (waiting) waiting.remove();
+      Array.prototype.slice.call(grid.querySelectorAll(".listing")).forEach(function (card) {
+        if (recommended.indexOf(card.dataset.code) === -1) card.remove();
+      });
+      recommended.slice(0, 3).forEach(function (code) {
+        var card = grid.querySelector('.listing[data-code="' + code + '"]') || grid.appendChild(buildCard(byCode[code]));
+        var isFocus = state.focus === code;
+        card.classList.toggle("focus", isFocus);
+        card.querySelector(".tag").textContent = isFocus ? "Your favourite" : "Recommended";
+      });
+    }
+    $("matchCount").textContent = recommended.length ? recommended.length + (recommended.length === 1 ? " match" : " matches") : "";
     var viewing = state.viewing || {}, client = state.client || {};
     $("v-property").textContent = viewing.property ? listingName(viewing.property) : (state.focus ? listingName(state.focus) : "—");
     $("v-when").textContent = [viewing.day, viewing.time].filter(Boolean).join(" · ") || "—";
