@@ -80,6 +80,7 @@ EOF
 
 echo "== 1/2 Ditto avatar service (127.0.0.1:8090)"
 HOST=127.0.0.1 PORT=8090 VIRAONE_API_KEY="$(env_value AVATAR_SERVICE_API_KEY)" AVATAR_DIR=/workspace/avatars \
+  DITTO_MOUTH_GAIN="$(env_value DITTO_MOUTH_GAIN)" DITTO_PAUSE_CLOSE="$(env_value DITTO_PAUSE_CLOSE)" \
   setsid nohup bash "$ROOT/deploy/start_server.sh" > "$LOGS/ditto.log" 2>&1 < /dev/null &
 for _ in $(seq 120); do
   curl -s http://127.0.0.1:8090/health | grep -q '"ok":true' && break

@@ -44,17 +44,15 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0
 .agent-head h2 { margin: 0; font: 600 20px Fraunces, serif; }
 .agent-head span { color: var(--muted); font-size: 13px; }
 .avatar-wrap { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; }
-/* The widget's circle becomes a portrait card for the recording */
-.avatar-wrap .viraone-widget { width: 430px !important; max-width: 100% !important; --viraone-ring-idle: #4a3a2e; --viraone-voice: var(--copper); --viraone-listen: #8a9b7c; --viraone-signal: var(--copper-2); color: var(--ink); }
-.avatar-wrap .viraone-frame { width: 100% !important; max-width: 100% !important; aspect-ratio: 3 / 4 !important; border-radius: 26px !important; padding: 5px !important; }
-.avatar-wrap .viraone-circle, .avatar-wrap .viraone-circle > *, .avatar-wrap .viraone-video, .avatar-wrap .viraone-still { border-radius: 22px !important; }
-.avatar-wrap .viraone-circle { clip-path: inset(0 round 22px) !important; } .avatar-wrap .viraone-hit { border-radius: 26px !important; }
-.avatar-wrap .viraone-video { object-position: 50% 40% !important; } .avatar-wrap .viraone-still { background-position: 50% 40% !important; }
+/* The avatar as a medium circle, captions large underneath */
+.avatar-wrap .viraone-widget { width: 340px !important; max-width: 100% !important; --viraone-ring-idle: #4a3a2e; --viraone-voice: var(--copper); --viraone-listen: #8a9b7c; --viraone-signal: var(--copper-2); color: var(--ink); }
+.avatar-wrap .viraone-frame { width: 340px !important; max-width: 100% !important; padding: 6px !important; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
 .avatar-wrap .viraone-note { color: var(--muted); }
-.preview-portrait { width: min(100%, 430px); aspect-ratio: 3/4; border-radius: 26px; padding: 5px; background: var(--copper); }
-.preview-portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; display: block; }
+.preview-portrait { width: 340px; max-width: 100%; aspect-ratio: 1/1; border-radius: 50%; padding: 6px; background: var(--copper); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+.preview-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: 50%; display: block; }
 .hint { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
-.captions { min-height: 54px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+.captions { min-height: 96px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; font-size: 19px; line-height: 1.5; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.captions .who { display: block; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; }
 .captions .who { color: var(--copper-2); font-weight: 600; margin-right: 6px; }
 .captions .you { color: var(--muted); }
 

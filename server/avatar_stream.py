@@ -33,10 +33,11 @@ SPLIT_LEN = int(sum(CHUNKSIZE) * 0.04 * SR) + 80   # 6480 samples per HuBERT win
 PREFIX = CHUNKSIZE[0] * SPF     # zeros prepended once, as in Ditto's inference.py
 
 # ============ APPROVED LOOK: expression + lip-sync settings, identical to ditto_colab v6 FINAL (Cell 6) ============
-MOUTH_GAIN = 0.90               # jaw opening calibrated to the client's real speaking video
+MOUTH_GAIN = float(os.getenv("DITTO_MOUTH_GAIN") or 0.90)    # jaw opening calibrated to the client's real speaking video
 SMOOTHING = 3                   # smooth transitions between mouth shapes
 HEAD_NOD, HEAD_TURN, HEAD_TILT = 0.6, 0.6, 0.5   # subtle, natural head movement
-PAUSE_CLOSE = 1.0               # lips close in speech pauses (1 = fully, 0 = off)
+PAUSE_CLOSE = float(os.getenv("DITTO_PAUSE_CLOSE") or 1.0)    # lips close in speech pauses (1 = fully, 0 = off)
+# (DITTO_MOUTH_GAIN / DITTO_PAUSE_CLOSE: per-persona overrides for the portfolio demos; unset = the approved look)
 HEAD_STABILISE = True           # removes slow head/chin drift (keeps quick natural nods)
 DRIFT_WINDOW_S = 1.5            # head movement slower than this counts as drift
 MAX_SIZE, CROP_SCALE, SEED = 1280, 2.3, 1024
