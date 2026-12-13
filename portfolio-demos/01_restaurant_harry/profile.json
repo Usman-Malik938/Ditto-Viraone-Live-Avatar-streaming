@@ -1,10 +1,17 @@
 {
   "contact_buttons": [
-    {"kind": "phone", "label": {"en": "Call the bistro", "pl": "Zadzwoń"}, "target": "tel:+15550142"}
+    {
+      "kind": "phone",
+      "label": {
+        "en": "Call the bistro",
+        "pl": "Zadzwoń"
+      },
+      "target": "tel:+15550142"
+    }
   ],
   "fixed_messages": {
     "decline": {
-      "en": "I can only help with orders and questions about The Copper Fork Bistro. What would you like to eat today?",
+      "en": "Sorry, I can only help with your order and questions about The Copper Fork Bistro.",
       "pl": "Mogę pomóc tylko w zamówieniach w The Copper Fork Bistro."
     }
   },

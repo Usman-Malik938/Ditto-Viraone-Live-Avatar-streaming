@@ -153,11 +153,15 @@ class KnowledgeVoiceAgent(Agent):
         reply_timeline = self.reply_timeline
         speech_handle = self.session.current_speech
         finished = False
+        said = []
         try:
             async for text_piece in Agent.default.transcription_node(self, text, model_settings):
+                said.append(text_piece if isinstance(text_piece, str) else getattr(text_piece, "text", ""))
                 yield text_piece
             finished = True
         finally:
+            if config.DEMO_DIR is not None and said:
+                logger.info("said: %r", "".join(said))  # portfolio demos only: the reply, for diagnosis
             if reply_timeline.has_reply_text():
                 self.publish_details_after_playout(speech_handle, reply_timeline, finished)
 
