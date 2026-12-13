@@ -15,6 +15,8 @@ ECHO_TAIL_SECONDS = 1.5
 SPOKEN_MEMORY_SECONDS = 25.0
 # Share of the heard words that must come from the avatar's recent speech to count as echo.
 ECHO_OVERLAP = 0.6
+# ...and the longest unbroken run of them, in the avatar's order (shorter heard phrases: all of them).
+ECHO_MIN_RUN = 4
 
 
 def words_of(text):
@@ -53,7 +55,25 @@ class EchoGuard:
         if not recent:
             return False
         shared = sum(1 for word in heard if word in recent)
-        return shared / len(heard) >= ECHO_OVERLAP
+        if shared / len(heard) < ECHO_OVERLAP:
+            return False
+        # Real echo repeats the avatar's words in the same order. A customer who reuses words from the avatar's offer
+        # ("I'd like the combo with the Coke" after "Would you like a combo with a Coke?") does not.
+        return self.longest_run_in_spoken(heard) >= min(ECHO_MIN_RUN, len(heard))
+
+    def longest_run_in_spoken(self, heard):
+        """The longest run of heard words that appears in the same order, unbroken, in the avatar's recent speech."""
+        now = self.clock()
+        spoken = [word for at, said in self.spoken if now - at <= SPOKEN_MEMORY_SECONDS for word in said]
+        longest = 0
+        for start in range(len(heard)):
+            for position in range(len(spoken)):
+                run = 0
+                while (start + run < len(heard) and position + run < len(spoken)
+                       and heard[start + run] == spoken[position + run]):
+                    run += 1
+                longest = max(longest, run)
+        return longest
 
     def remember_echo(self, heard_text):
         heard = words_of(heard_text)
