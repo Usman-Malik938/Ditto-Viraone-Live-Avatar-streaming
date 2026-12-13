@@ -424,6 +424,8 @@
       if (this.timingEnabled && this.settings.reply_details_topic) {
         room.registerTextStreamHandler(this.settings.reply_details_topic, this.handleReplyDetails.bind(this));
       }
+      // Pages around the widget (the portfolio demo pages) get the call's room, to read their own text streams.
+      this.root.dispatchEvent(new CustomEvent("viraone-room", { bubbles: true, detail: { room: room, livekit: LK } }));
       this.setActive(true);
       this.showState(this.text.initializing);
       await room.connect(connection.url, connection.token);
@@ -482,6 +484,7 @@
   };
 
   AvatarWidget.prototype.handleDisconnected = function () {
+    this.root.dispatchEvent(new CustomEvent("viraone-call-ended", { bubbles: true }));
     if (this.room) {
       this.room = null;
       this.reset();

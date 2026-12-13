@@ -2,7 +2,7 @@
 import json
 import os
 import platform
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -310,6 +310,28 @@ POLISH = LanguageSettings(
     min_end_of_turn_delay_seconds=0.8,
 )
 
+# ---- Portfolio demos (branch portfolio-demos) ----
+# DEMO_DIR points at one demo folder (portfolio-demos/<demo>, relative to chatbot/ or absolute). Its English knowledge
+# base, system prompt, greeting, contact profile and portrait replace the Smart4U ones; unset = the ViraOne setup.
+_demo_dir_setting = (os.getenv("DEMO_DIR") or "").strip()
+DEMO_DIR = (PROJECT_ROOT / _demo_dir_setting).resolve() if _demo_dir_setting else None
+DEMO_SETTINGS = json.loads((DEMO_DIR / "demo.json").read_text(encoding="utf-8")) if DEMO_DIR else {}
+if DEMO_DIR is not None:
+    ENGLISH = replace(
+        ENGLISH,
+        greeting=DEMO_SETTINGS["greeting"],
+        no_passages_text=DEMO_SETTINGS["no_passages_text"],
+        knowledge_base_path=DEMO_DIR / "knowledge" / "knowledge_en.md",
+        core_facts_path=DEMO_DIR / "knowledge" / "core_en.md",
+        knowledge_collection_name="demo_" + DEMO_DIR.name.lower(),
+        system_prompt_path=DEMO_DIR / "system_prompt_en.txt",
+    )
+# After each reply, a background call reads the conversation and sends the demo's live state (an order, a viewing)
+# to the demo page on this text-stream topic. Off the speech path, so it never slows a reply.
+DEMO_STATE_PROMPT_PATH = DEMO_DIR / "state_prompt.txt" if DEMO_DIR and (DEMO_DIR / "state_prompt.txt").exists() else None
+DEMO_STATE_TOPIC = "demo.state"
+DEMO_PAGE_PATH = DEMO_DIR / "ui" / "index.html" if DEMO_DIR else None
+
 LANGUAGES = {ENGLISH.code: ENGLISH, POLISH.code: POLISH}
 # Used where no language is picked: the terminal chat without --language, and the evaluation scripts.
 DEFAULT_LANGUAGE_CODE = os.getenv("DEFAULT_LANGUAGE_CODE") or ENGLISH.code
@@ -358,7 +380,7 @@ class ClientProfile:
         return labels
 
 
-CLIENT_PROFILE_PATH = PROJECT_ROOT / (os.getenv("CLIENT_PROFILE_PATH") or "profiles/smart4u.json")
+CLIENT_PROFILE_PATH = (DEMO_DIR / "profile.json") if DEMO_DIR else PROJECT_ROOT / (os.getenv("CLIENT_PROFILE_PATH") or "profiles/smart4u.json")
 CLIENT_PROFILE = ClientProfile.load(CLIENT_PROFILE_PATH)
 
 # Avatar: Ditto TalkingHead on the GPU (the avatar service). Off, busy or unreachable = calls are voice only.
@@ -368,7 +390,7 @@ AVATAR_SERVICE_URL = (os.getenv("AVATAR_SERVICE_URL") or "ws://127.0.0.1:8090").
 AVATAR_SERVICE_API_KEY = os.getenv("AVATAR_SERVICE_API_KEY", "")
 # The avatar's face: uploaded to the avatar service on the first call (it animates this photo), and shown on the
 # pages until the video starts and on voice-only calls. One photo, so the page and the video always match.
-AVATAR_PORTRAIT_PATH = PROJECT_ROOT / (os.getenv("AVATAR_PORTRAIT_PATH") or "assets/avatar_portrait.jpg")
+AVATAR_PORTRAIT_PATH = (DEMO_DIR / "portrait.jpg") if DEMO_DIR else PROJECT_ROOT / (os.getenv("AVATAR_PORTRAIT_PATH") or "assets/avatar_portrait.jpg")
 # Ditto's audio model hears 16 kHz mono; ElevenLabs is asked for exactly that, so the voice is never converted.
 AVATAR_SAMPLE_RATE = 16000
 AVATAR_ELEVENLABS_OUTPUT_FORMAT = "pcm_16000"

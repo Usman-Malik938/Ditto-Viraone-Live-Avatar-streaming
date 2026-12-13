@@ -29,7 +29,7 @@ ACCESS_COOKIE_NAME = "viraone_access"
 CONSOLE_PAGE_PATHS = ("/", "/index.html", "/voice", "/voice.html")
 # All the widget needs, and all its key (WIDGET_ACCESS_KEY) opens.
 MOBILE_USER_AGENT = re.compile(r"Mobi|Android|iPhone|iPad|iPod")
-WIDGET_PATHS = ("/widget", "/api/settings", "/avatar-portrait", "/api/voice-token")
+WIDGET_PATHS = ("/widget", "/demo", "/api/settings", "/avatar-portrait", "/api/voice-token")
 # The widget's visitor token: a random id the browser keeps (anything else falls back to the IP address).
 VISITOR_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 ACCESS_IN_ADDRESS_PATTERN = re.compile(r"access=[^&\s\"]*")
@@ -98,6 +98,8 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
             self.send_page(config.VOICE_PAGE_PATH)
         elif request_url.path == "/widget":
             self.send_widget_demo(parse_qs(request_url.query).get("access", [""])[0])
+        elif request_url.path == "/demo" and config.DEMO_PAGE_PATH is not None:
+            self.send_demo_page(parse_qs(request_url.query).get("access", [""])[0])
         elif request_url.path == "/avatar-portrait":
             self.send_portrait()
         elif request_url.path == "/api/settings":
@@ -220,6 +222,24 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(page)
+
+    def send_demo_page(self, access_key):
+        """A portfolio demo's own page (portfolio-demos/<demo>/ui/index.html) with the avatar widget built in. The page
+        holds {{WIDGET}} where the widget goes and {{ACCESS}} wherever it needs the key from the link."""
+        snippet = config.WIDGET_SNIPPET_PATH.read_text(encoding="utf-8")
+        escaped_key = html.escape(access_key, quote=True)
+        snippet = snippet.replace('data-server="https://YOUR-POD-ID-8080.proxy.runpod.net"', 'data-server=""', 1)
+        snippet = snippet.replace('data-key="YOUR-ACCESS-KEY"', f'data-key="{escaped_key}"', 1)
+        snippet = snippet.replace('data-language="pl"', 'data-language="en"', 1)
+        snippet = snippet.replace('data-size="220px"', f'data-size="{config.DEMO_SETTINGS.get("avatar_size", "100%")}"', 1)
+        page = config.DEMO_PAGE_PATH.read_text(encoding="utf-8").replace("{{WIDGET}}", snippet, 1).replace("{{ACCESS}}", escaped_key)
+        page_bytes = page.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(page_bytes)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(page_bytes)
 
     def matches_password(self, candidate, secret=None):
         """candidate: text or a cookie morsel; compared in constant time with secret (default: the team password)."""
@@ -344,6 +364,7 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
             "avatar_state_attribute": config.AVATAR_STATE_ATTRIBUTE,
             "avatar_portrait_url": self.portrait_url(),
             "reply_details_topic": config.REPLY_DETAILS_TOPIC,
+            "demo_state_topic": config.DEMO_STATE_TOPIC if config.DEMO_STATE_PROMPT_PATH else "",
             "target_reply_start_seconds": config.TARGET_REPLY_START_SECONDS,
             "session_max_seconds": config.SESSION_MAX_SECONDS,
             "call_end_attribute": config.CALL_END_ATTRIBUTE,

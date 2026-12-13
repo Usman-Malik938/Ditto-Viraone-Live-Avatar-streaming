@@ -18,7 +18,8 @@ class KnowledgeVoiceAgent(Agent):
     The conversation session is shared with the test console tab when the call comes from there, so a call picks up
     the typed conversation and typing after the call picks up what was said."""
 
-    def __init__(self, reasoning_stage, conversation_session, speak_greeting, reply_details_publisher, avatar_call=None):
+    def __init__(self, reasoning_stage, conversation_session, speak_greeting, reply_details_publisher, avatar_call=None,
+                 demo_state_publisher=None):
         # The system prompt is built per reply by the conversation session, so LiveKit's instructions stay unused.
         super().__init__(instructions="", chat_ctx=self.build_chat_context(conversation_session.history))
         self.reasoning_stage = reasoning_stage
@@ -26,6 +27,7 @@ class KnowledgeVoiceAgent(Agent):
         self.speak_greeting = speak_greeting
         self.reply_details_publisher = reply_details_publisher
         self.avatar_call = avatar_call
+        self.demo_state_publisher = demo_state_publisher
         self.reply_timeline = ReplyTimeline()
         self.user_speech_ended_at = None
         self.last_reply_delivered_at = time.perf_counter()
@@ -166,6 +168,8 @@ class KnowledgeVoiceAgent(Agent):
             if finished_handle is not None:
                 interrupted = finished_handle.interrupted
             self.reply_details_publisher.publish(reply_timeline.build_details(interrupted=interrupted))
+            if self.demo_state_publisher is not None:
+                self.demo_state_publisher.update(self.heard_history(self.chat_ctx))
 
         if speech_handle is None:
             publish()

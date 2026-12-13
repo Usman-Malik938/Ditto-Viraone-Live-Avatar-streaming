@@ -9,6 +9,7 @@ from livekit.plugins import elevenlabs, openai, silero, turn_detector  # noqa: F
 
 from worker import config
 from worker.livekit.call_limits import CallLimits
+from worker.livekit.demo_state import DemoStatePublisher
 from worker.livekit.knowledge_voice_agent import KnowledgeVoiceAgent
 from worker.livekit.reply_details_publisher import ReplyDetailsPublisher
 from worker.stages.listening.handler import ListeningStage
@@ -79,8 +80,12 @@ class VoiceAgentWorker:
         if call_settings.speakerphone_safe():
             logging.getLogger(__name__).info("speakerphone-safe mode on (%s): the microphone is ignored while the avatar speaks",
                                              "phone" if call_settings.is_mobile else "all devices")
-        agent = KnowledgeVoiceAgent(self.reasoning_stage, self.find_conversation(call_settings), call_settings.speak_greeting,
-                                    ReplyDetailsPublisher(job_context.room), avatar_call)
+        conversation = self.find_conversation(call_settings)
+        demo_state_publisher = None
+        if config.DEMO_STATE_PROMPT_PATH is not None:
+            demo_state_publisher = DemoStatePublisher(job_context.room, conversation)
+        agent = KnowledgeVoiceAgent(self.reasoning_stage, conversation, call_settings.speak_greeting,
+                                    ReplyDetailsPublisher(job_context.room), avatar_call, demo_state_publisher)
         if avatar_call is not None:
             avatar_call.route_agent_voice(session)
             await avatar_call.start_publishing(job_context.room)
